@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: landing
+    database: inzynieria-danych-515211
+    schema: inzynieria_JBWKKP
+    tables:
+      - name: customers
+      - name: products
+      - name: orders
+      - name: order_items
+      - name: payments
