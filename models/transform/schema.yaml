@@ -1,0 +1,129 @@
+version: 2
+models:
+- name: trf_customers_scd1
+  description: Najnowszy stan każdego klienta.
+  columns:
+  - name: customer_id
+    description: Klucz biznesowy klienta.
+    data_tests:
+    - not_null
+    - unique
+  - name: first_name
+    description: Imię klienta.
+  - name: last_name
+    description: Nazwisko klienta.
+  - name: email
+    description: Adres e-mail klienta.
+  - name: phone
+    description: Opcjonalny numer telefonu.
+  - name: country
+    description: Kraj klienta.
+  - name: city
+    description: Miasto klienta.
+  - name: signup_date
+    description: Data rejestracji.
+  - name: loyalty_tier
+    description: Poziom programu lojalnościowego.
+  - name: marketing_opt_in
+    description: Zgoda na komunikację marketingową.
+  - name: updated_at
+    description: Czas ostatniej modyfikacji rekordu w źródle.
+    data_tests:
+    - not_null
+- name: trf_customers_scd2
+  description: Historia klientów z ostatnią wersją z każdego dnia zmiany.
+  columns:
+  - name: customer_id
+  
+    description: Klucz biznesowy klienta.
+    data_tests:
+    - unique
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('trf_customers_scd1')
+          field: customer_id
+  - name: first_name
+    description: Imię klienta.
+  - name: last_name
+    description: Nazwisko klienta.
+  - name: email
+    description: Adres e-mail klienta.
+  - name: phone
+    description: Opcjonalny numer telefonu.
+  - name: country
+    description: Kraj klienta.
+  - name: city
+    description: Miasto klienta.
+  - name: signup_date
+    description: Data rejestracji.
+  - name: loyalty_tier
+    description: Poziom programu lojalnościowego.
+  - name: marketing_opt_in
+    description: Zgoda na komunikację marketingową.
+  - name: updated_at
+    description: Czas ostatniej modyfikacji rekordu w źródle.
+    data_tests:
+    - not_null
+  - name: valid_from
+    description: Pierwszy dzień obowiązywania wersji.
+    data_tests:
+    - not_null
+  - name: valid_to
+    description: Ostatni dzień obowiązywania wersji. NULL oznacza wersję otwartą.
+  - name: is_active
+    description: Flaga aktualnej wersji klienta.
+    data_tests:
+    - not_null
+  - name: customer_sk
+    description: Unikalny klucz wersji klienta.
+    data_tests:
+    - not_null
+    - unique
+- name: trf_customers_scd2_uf
+  description: Stan klienta na każdy dzień w zakresie kalendarza modelu.
+  data_tests:
+  - unique:
+      arguments:
+        column_name: concat(cast(customer_id as string), '|', cast(reference_date as string))
+  columns:
+  - name: customer_id
+    description: Klucz biznesowy klienta.
+    data_tests:
+    - not_null
+  - name: first_name
+    description: Imię klienta.
+  - name: last_name
+    description: Nazwisko klienta.
+  - name: email
+    description: Adres e-mail klienta.
+  - name: phone
+    description: Opcjonalny numer telefonu.
+  - name: country
+    description: Kraj klienta.
+  - name: city
+    description: Miasto klienta.
+  - name: signup_date
+    description: Data rejestracji.
+  - name: loyalty_tier
+    description: Poziom programu lojalnościowego.
+  - name: marketing_opt_in
+    description: Zgoda na komunikację marketingową.
+  - name: updated_at
+    description: Czas ostatniej modyfikacji rekordu w źródle.
+    data_tests:
+    - not_null
+  - name: valid_from
+    description: Pierwszy dzień obowiązywania wersji.
+    data_tests:
+    - not_null
+  - name: valid_to
+    description: Ostatni dzień obowiązywania wersji. NULL oznacza wersję otwartą.
+  - name: is_active
+    description: Flaga aktualnej wersji klienta.
+    data_tests:
+    - not_null
+  - name: reference_date
+    description: Dzień, dla którego pokazano stan klienta.
+    data_tests:
+    - not_null
