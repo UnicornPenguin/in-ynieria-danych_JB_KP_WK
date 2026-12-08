@@ -1,0 +1,40 @@
+name: Load data from Neon to BigQuery
+
+on:
+  workflow_dispatch:
+    inputs:
+      load_mode:
+        description: Tryb ładowania
+        type: choice
+        required: true
+        default: incremental
+        options:
+          - incremental
+          - full_refresh
+  schedule:
+    - cron: '0 6 * * *'
+
+concurrency:
+  group: neon-bigquery-landing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  extract-and-load:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Load five source tables
+        env:
+          LOAD_MODE: ${{ inputs.load_mode || 'incremental' }}
+          NEON_CONNECTION_STRING: ${{ secrets.NEON_CONNECTION_STRING }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          BQ_PROJECT_ID: ${{ vars.BQ_PROJECT_ID }}
+          BQ_DATASET: ${{ vars.BQ_DATASET }}
+        run: python extract_load.py
